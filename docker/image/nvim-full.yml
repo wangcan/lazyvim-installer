@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  nvim:
+    # 使用 allaman 的 full 版本镜像，也可换成 nvim-base 或其他你喜欢的
+    image: allaman/nvim-full:latest # 或 latest[reference:0][reference:1]
+    container_name: nvim-full
+    stdin_open: true   # 相当于 docker run 的 -i 选项
+    tty: true          # 相当于 docker run 的 -t 选项
+    # 以 nvim 用户身份运行（镜像内已创建），避免使用 root 权限[reference:2]
+    # user: "nvim" 
+    # 环境变量: 可根据需要调整
+    # environment:
+    #   - YOUR_ENV_VAR=value
+    volumes:
+      # 【核心】挂载当前目录到容器内的工作目录，方便编辑代码
+      - ./:/home/nvim/work
+      - ./nvim-config:/home/nvim/.config/nvim
+      - ./nvim-data:/home/nvim/.local/share/nvim
+      # 【可选】持久化 Neovim 配置，避免容器删除后配置丢失
+      # - ./nvim-config:/home/nvim/.config/nvim
+      # 【可选】持久化 Neovim 数据（插件、undo 文件等）
+      # - ./nvim-data:/home/nvim/.local/share/nvim
+    working_dir: /home/nvim/work
+    # 如果希望容器启动时直接进入 Neovim，可以取消下面一行的注释
+    # command: nvim

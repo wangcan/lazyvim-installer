@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  neovim:
+    image: anatolelucet/neovim:latest-bullseye   # 显式指定 Bullseye 标签
+    container_name: neovim-bullseye
+    stdin_open: true
+    tty: true
+    volumes:
+      # 【核心】挂载当前目录到容器内工作目录（容器内路径为 /mnt/volume）
+      - ./:/mnt/volume
+      - ./nvim-config:/root/.config/nvim
+      - ./nvim-data:/root/.local/share/nvim
+      # 【可选】持久化 Neovim 配置（容器内配置路径为 /root/.config/nvim）
+      # - ./nvim-config:/root/.config/nvim
+      # 【可选】持久化 Neovim 数据（插件、undo 文件等）
+      # - ./nvim-data:/root/.local/share/nvim
+    working_dir: /mnt/volume
+    # 默认启动命令是 nvim，如果你希望进入 bash 可以注释掉下面这行
+    command: nvim

@@ -1,0 +1,25 @@
+#!/bin/bash
+# 你的容器名称（与 docker-compose.yml 中的 container_name 一致）
+CONTAINER_NAME="my-nvim"
+
+# 将宿主机的当前目录映射到容器的工作目录（假设容器内工作目录为 /workspace）
+# 注意：需要将 $PWD 转换成容器内路径，如果挂载关系是 ./:/workspace，则直接传递 $PWD 会有问题。
+# 解决方案：让容器直接使用宿主机的路径，或通过相对路径转换。
+
+# 方法 A：如果你挂载的是宿主机根目录（如 -v /:/host），则转换路径
+# 这里假设你的 docker-compose.yml 挂载了 ./:/workspace，即宿主机当前目录对应容器 /workspace
+# 我们需要计算出容器内的绝对路径。
+
+# 获取宿主机绝对路径
+HOST_PATH=$(pwd)
+# 如果挂载关系是 ./:/workspace，宿主机当前目录就是容器内的 /workspace
+# 但为了通用，我们可以把宿主机完整路径传进去，让容器内部通过环境变量处理，
+# 或者直接利用 docker exec 的 -w 参数指定工作目录。
+
+# 最佳实践：直接使用 docker exec -w 指定容器内的工作目录，前提是容器内存在该路径。
+# 由于宿主机路径和容器路径通常不一致，这里我们直接使用容器内的预设工作目录 /workspace，
+# 并将当前目录作为参数传给 nvim（相对路径需要处理）。
+
+# 简单可靠的做法：将宿主机当前路径映射为容器的 /workspace，启动容器时我们已经做了此映射。
+# 我们只需把相对路径传给 nvim，让容器在 /workspace 下打开。
+exec docker exec -it ${CONTAINER_NAME} nvim "$@"

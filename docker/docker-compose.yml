@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  nvim:
+    build: .
+    #image: docker-nvim:latest
+    #image: allaman/nvim-full
+    #pull_policy: never
+    container_name: my-nvim
+    stdin_open: true
+    tty: true
+    environment:
+      - LOCAL_UID=${UID:-1000}
+      - LOCAL_GID=${GID:-1000}
+    volumes:
+      - /:/home/nvim/workspace
+      - ./nvim-config:/root/.config/nvim
+      - ./nvim-data:/root/.local/share/nvim
+      - ./nvim-cache:/root/.cache/nvim
+      #- ./nvim-config:/home/nvim/.config/nvim
+      #- ./nvim-data:/home/nvim/.local/share/nvim
+      - /data:/data
+    working_dir: /home/nvim/workspace
+    stdin_open: true
+    tty: true
+    cap_add:
+      - SYS_ADMIN
+
+
+volumes:
+  nvim-config:
+  nvim-data:
